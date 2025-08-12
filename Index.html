@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body {
+        background-color: #A9A9A9;
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+
+      #chatBox {
+        max-width: 500px;
+        margin: 60px auto;
+        background: #191970;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.9);
+        color: white;
+        text-align: center;
+      }
+
+      #logo {
+        max-width: 400px;
+        margin-bottom: 05px;
+      }
+
+      h2 {
+        font-size: 24px;
+        margin-bottom: 10px;
+      }
+
+      p {
+        font-size: 16px;
+        margin-bottom: 20px;
+      }
+
+      input#pergunta {
+        width: 80%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        margin-bottom: 20px;
+      }
+
+      button {
+        padding: 12px 24px;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        background-color: #0000CD;
+        color: white;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        margin: 5px;
+      }
+
+      button:hover {
+        background-color: #004D40;
+      }
+
+      .botao-rapido {
+        background-color: #1E90FF;
+      }
+
+      .botao-rapido:hover {
+        background-color: #4682B4;
+      }
+
+      .resposta {
+        margin-top: 30px;
+        padding: 20px;
+        background: #4169E1;
+        border-left: 4px solid #4169E1;
+        border-radius: 10px;
+        font-size: 18px;
+        text-align: left;
+        color: white;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="chatBox">
+      <img id="logo" src="https://i.imgur.com/kq6hl6l.png" alt="Logo Valandro Contabilidade" />
+      
+      <h2>🤖 SEJA BEM-VINDO(A)!</h2>
+      <p>
+        Estou muito feliz com seu contato!<br>
+        Me chamo <strong>VALANDROIDE</strong> 🤖, o agente virtual da<br>
+         <strong>Valandro Contabilidade</strong>.<br>
+      </p>
+
+      <p id="promptMensagem"><strong>Agora me diga, de qual assunto deseja tratar?</strong></p>
+
+      <div id="botoesAssuntos">
+        <button class="botao-rapido" onclick="mostrarSubtemas('Férias')">💠 Férias</button>
+        <button class="botao-rapido" onclick="mostrarSubtemas('Aviso prévio')">💠 Aviso prévio</button>
+        <button class="botao-rapido" onclick="mostrarSubtemas('Demissão')">💠 Demissão</button>
+        <button class="botao-rapido" onclick="mostrarSubtemas('Admissão')">💠 Admissão</button>
+        <button class="botao-rapido" onclick="mostrarSubtemas('Prazos vencimentos')">💠 Prazos/Vencimentos</button>
+        <button class="botao-rapido" onclick="mostrarSubtemas('Sindicato')">💠 Sindicato</button>
+        <button class="botao-rapido" onclick="mostrarSubtemas('Afastamentos/Atestados')">💠 Afastamentos/Atestados</button>
+        <button class="botao-rapido" onclick="mostrarSubtemas('e-Consignado (crédito do trabalhador)')">💠 e-Consignado (crédito do trabalhador)</button>
+        <button class="botao-rapido" onclick="mostrarSubtemas('Convenção coletiva')">💠 Convenção coletiva</button>
+        <button class="botao-rapido" onclick="mostrarSubtemas('Ver mais temas')">💠 Ver mais temas</button>
+      </div>
+
+      <div id="botoesSubtemas" style="display: none;">
+        </div>
+      
+      <button id="btnVoltar" onclick="voltarAssuntos()" style="display: none; margin-top: 20px;">↩ Voltar aos Assuntos</button>
+
+      <input id="pergunta" placeholder="Ou digite sua pergunta aqui" />
+      <br />
+      <button onclick="enviar()">Enviar</button>
+
+      <div id="resposta"></div>
+    </div>
+
+    <script>
+      // Objeto que mapeia assuntos a seus subtemas
+      const subtemas = {
+        'Férias': ['Empregado doméstico','Período Aquisitivo','Melhor data para gozar as férias','Vencimento do período para gozo'],
+        'Aviso prévio': ['Funcionário está solicitando desligamento','Rescisão sem Justa Causa'],
+        'Demissão': ['Rescisão por Justa Causa','Rescisão sem Justa Causa','Término de contrato por tempo determinado','Funcionário está solicitando desligamento'],
+        'Admissão': ['Documentos para Admissão'],
+        'Prazos vencimentos': ['Folha de pagamento','FGTS','INSS','Outros Prazos'], // Removido 'Retorno ao menu principal' duplicado
+        'e-Consignado (crédito do trabalhador)':['Funcionamento do desconto','Repasse do valor para instituição bancária','Funcionário saiu da empresa','Impedimento de contrato', 'Informações sobre o crédito do trabalhador'],
+        'Sindicato': ['Meu Sindicato'],
+        'Afastamentos/Atestados': ['Como identificar a necessidade de afastar um funcionário?'],
+        'Convenção coletiva': ['Informações sobre o documento e as contribuições'],
+        'Ver mais temas': ['Adiantamento salarial','Recálculo','Pensão alimentícia','Jornada de trabalho','Contestação de valores','Salário Família','Afastamentos por direito do empregado','Alteração salarial']
+      };
+
+      function enviar() {
+        const pergunta = document.getElementById("pergunta").value;
+        if (!pergunta.trim()) {
+          alert("Em que posso ajudar?");
+          return;
+        }
+        processarPergunta(pergunta);
+      }
+
+      function enviarPerguntaRapida(texto) {
+        document.getElementById("pergunta").value = texto;
+        processarPergunta(texto);
+      }
+
+      function processarPergunta(pergunta) {
+        google.script.run.withSuccessHandler(function(resposta) {
+          document.getElementById("resposta").innerHTML = '<div class="resposta">' + resposta + '</div>';
+        }).gerarResposta(pergunta);
+      }
+
+      function mostrarSubtemas(assunto) {
+        const botoesAssuntosDiv = document.getElementById('botoesAssuntos');
+        const botoesSubtemasDiv = document.getElementById('botoesSubtemas');
+        const btnVoltar = document.getElementById('btnVoltar');
+        const promptMensagem = document.getElementById('promptMensagem');
+
+        // Oculta os botões de assunto
+        botoesAssuntosDiv.style.display = 'none';
+        // Limpa e exibe os botões de subtema
+        botoesSubtemasDiv.innerHTML = ''; // Limpa os subtemas anteriores
+        
+        promptMensagem.innerHTML = `<strong>Ok, sobre "${assunto}", qual subtema você gostaria de explorar?</strong>`;
+
+        if (subtemas[assunto]) {
+          subtemas[assunto].forEach(subtema => {
+            const button = document.createElement('button');
+            button.className = 'botao-rapido';
+            button.textContent = `💠 ${subtema}`;
+            button.onclick = () => enviarPerguntaRapida(`${assunto}: ${subtema}`); // Envia "Assunto: Subtema"
+            botoesSubtemasDiv.appendChild(button);
+          });
+        } else {
+          // Caso não haja subtemas para o assunto, exibe uma mensagem ou apenas oculta os botões de subtema
+          botoesSubtemasDiv.innerHTML = '<p>Nenhum subtema disponível para este assunto.</p>';
+          // Pode-se optar por enviar a pergunta direto se não houver subtemas
+          // enviarPerguntaRapida(assunto); 
+        }
+
+        botoesSubtemasDiv.style.display = 'block'; // Exibe o contêiner de subtemas
+        btnVoltar.style.display = 'block'; // Exibe o botão de voltar
+      }
+
+      function voltarAssuntos() {
+        const botoesAssuntosDiv = document.getElementById('botoesAssuntos');
+        const botoesSubtemasDiv = document.getElementById('botoesSubtemas');
+        const btnVoltar = document.getElementById('btnVoltar');
+        const promptMensagem = document.getElementById('promptMensagem');
+
+        // Exibe os botões de assunto novamente
+        botoesAssuntosDiv.style.display = 'block';
+        // Oculta os botões de subtema
+        botoesSubtemasDiv.style.display = 'none';
+        // Oculta o botão de voltar
+        btnVoltar.style.display = 'none';
+        // Restaura a mensagem original
+        promptMensagem.innerHTML = '<strong>Diga-me qual assunto deseja conversar?</strong>';
+      }
+    </script>
+  </body>
+</html>
